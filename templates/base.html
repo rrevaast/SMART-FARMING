@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Smart Agriculture Dashboard{% endblock %}</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- AOS - Animate On Scroll -->
+    <link href="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.css" rel="stylesheet">
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    
+    <!-- ApexCharts (replaces Chart.js for better animations) -->
+    <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+    
+    {% block head %}{% endblock %}
+</head>
+<body>
+
+    <!-- Loading Screen Overlay -->
+    <div id="loading-screen">
+        <div class="loader-content">
+            <div class="loader-icon">
+                <img src="{{ url_for('static', filename='images/logo.png') }}?v=2" class="loader-logo-img" alt="Smart Agri Logo">
+                <div class="loader-rings">
+                    <div class="ring ring-1"></div>
+                    <div class="ring ring-2"></div>
+                    <div class="ring ring-3"></div>
+                </div>
+            </div>
+            <h3 class="loader-title">IOT Tembikar</h3>
+            <p class="loader-sub">Memuat Pottery Monitoring System...</p>
+            <div class="loader-bar">
+                <div class="loader-bar-fill"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Particle Background Container -->
+    <div id="particles-bg"></div>
+
+    <div class="wrapper">
+        <!-- Sidebar Modern -->
+        <nav id="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-logo">
+                    <div class="logo-icon">
+                        <img src="{{ url_for('static', filename='images/logo.png') }}?v=2" class="sidebar-logo-img" alt="Smart Agri Logo">
+                    </div>
+                    <div class="logo-text">
+                        <h4>IOT Tembikar</h4>
+                        <span>Tekom C Dashboard</span>
+                    </div>
+                </div>
+            </div>
+            
+            <ul class="components">
+                <li class="{% if request.path == '/' %}active{% endif %}">
+                    <a href="{{ url_for('web.dashboard') }}">
+                        <i class="fa-solid fa-shapes"></i> Dashboard
+                    </a>
+                </li>
+                <li class="{% if request.path == '/reports' %}active{% endif %}">
+                    <a href="{{ url_for('web.reports') }}">
+                        <i class="fa-solid fa-chart-line"></i> Statistik
+                    </a>
+                </li>
+                <li class="{% if request.path == '/alerts' %}active{% endif %}">
+                    <a href="{{ url_for('web.alerts') }}">
+                        <i class="fa-solid fa-bell"></i> Peringatan
+                    </a>
+                </li>
+                <li class="{% if request.path == '/settings' %}active{% endif %}">
+                    <a href="{{ url_for('web.settings') }}">
+                        <i class="fa-solid fa-cog"></i> Pengaturan
+                    </a>
+                </li>
+            </ul>
+
+            <!-- User Profile Module -->
+            <div class="user-profile">
+                <div class="user-avatar">
+                    <i class="fa-solid fa-user"></i>
+                </div>
+                <div class="user-info">
+                    <h6>Admin Kebun</h6>
+                    <span>Manager</span>
+                </div>
+                <button class="logout-btn"><i class="fa-solid fa-arrow-right-from-bracket"></i></button>
+            </div>
+        </nav>
+
+        <!-- Page Content -->
+        <div id="content">
+            {% block content %}{% endblock %}
+        </div>
+    </div>
+
+    <!-- Bootstrap JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Socket.IO -->
+    <script src="https://cdn.socket.io/4.6.0/socket.io.min.js"></script>
+    
+    <!-- Moment.js for Time Formatting (with locales) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.29.4/moment-with-locales.min.js"></script>
+    
+    <!-- GSAP (GreenSock Animation Platform) -->
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+    
+    <!-- AOS - Animate On Scroll -->
+    <script src="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.js"></script>
+    
+    <!-- tsParticles (Lightweight) -->
+    <script src="https://cdn.jsdelivr.net/npm/tsparticles-slim@2.12.0/tsparticles.slim.bundle.min.js"></script>
+    
+    <!-- Typed.js -->
+    <script src="https://cdn.jsdelivr.net/npm/typed.js@2.0.16/lib/typed.min.js"></script>
+    
+    <!-- Global Animations (loading screen, particles, GSAP defaults) -->
+    <script src="{{ url_for('static', filename='js/animations.js') }}"></script>
+    
+    {% block scripts %}{% endblock %}
+
+</body>
+</html>

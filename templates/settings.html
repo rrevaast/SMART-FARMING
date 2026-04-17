@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+
+{% block title %}Smart Agriculture - Pengaturan{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4 border-bottom pb-2">
+        <h2 class="h3"><i class="fa-solid fa-cog text-secondary"></i> Pengaturan Sistem</h2>
+        <button class="btn btn-success" style="border-radius: 12px; transition: all 0.3s ease;" onmouseover="this.style.transform='scale(1.05)'; this.style.boxShadow='0 8px 20px rgba(76,175,80,0.3)'" onmouseout="this.style.transform='scale(1)'; this.style.boxShadow='none'">
+            <i class="fa-solid fa-save"></i> Simpan Perubahan
+        </button>
+    </div>
+
+    <div class="row">
+        <!-- Konfigurasi Sensor & Ambang Batas -->
+        <div class="col-md-6 mb-4">
+            <div class="card shadow-sm h-100 settings-card-animated">
+                <div class="card-header bg-white fw-bold">
+                    <i class="fa-solid fa-sliders"></i> Ambang Batas Sensor (Threshold)
+                </div>
+                <div class="card-body">
+                    <form>
+                        <div class="mb-3">
+                            <label class="form-label">Batas Kelembaban Tanah Minimum (%)</label>
+                            <input type="number" class="form-control" value="35">
+                            <div class="form-text">Jika di bawah nilai ini, pompa air akan menyala.</div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Batas Suhu Udara Maksimum (°C)</label>
+                            <input type="number" class="form-control" value="35">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Peringatan Level Air Tangki Kritis (%)</label>
+                            <input type="number" class="form-control" value="25">
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Notifikasi -->
+        <div class="col-md-6 mb-4">
+            <div class="card shadow-sm h-100 settings-card-animated">
+                <div class="card-header bg-white fw-bold">
+                    <i class="fa-brands fa-whatsapp text-success"></i> Konfigurasi Notifikasi
+                </div>
+                <div class="card-body">
+                    <form>
+                        <div class="mb-3">
+                            <label class="form-label">Nomor WhatsApp (Admin)</label>
+                            <input type="text" class="form-control" value="+6281234567890">
+                            <div class="form-text">Format internasional, contoh: +628...</div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Interval Notifikasi (Menit)</label>
+                            <input type="number" class="form-control" value="5">
+                            <div class="form-text">Waktu jeda antar notifikasi berturut-turut.</div>
+                        </div>
+                        <div class="form-check form-switch mt-4">
+                            <input class="form-check-input" type="checkbox" id="flexSwitchCheckChecked" checked>
+                            <label class="form-check-label h6" for="flexSwitchCheckChecked">Aktifkan Notifikasi WhatsApp Otomatis</label>
+                        </div>
+                        <div class="form-check form-switch mt-2">
+                            <input class="form-check-input" type="checkbox" id="aiSwitch" checked>
+                            <label class="form-check-label h6" for="aiSwitch">Aktifkan Tindakan AI Otomatis</label>
+                            <div class="form-text text-muted">AI dapat mengambil alih secara otomatis (misal: menyalakan pompa).</div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

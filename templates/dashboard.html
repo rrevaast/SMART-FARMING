@@ -1,0 +1,229 @@
+{% extends "base.html" %}
+
+{% block title %}IOT Tembikar Dashboard | Tekom C{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<div class="page-header">
+    <div class="header-title">
+        <h1 id="greeting-text">Selamat Pagi, Admin</h1>
+        <p>Pottery Monitoring System — TEKOM C Informatika</p>
+    </div>
+    <div class="header-actions">
+        <!-- Elemen Waktu Real-time -->
+        <div class="time-badge me-3 text-end d-flex flex-column justify-content-center">
+            <h4 id="current-time" class="mb-0 fw-bold" style="color: var(--text-main); font-size: 1.25rem;">--:--:--</h4>
+            <span id="current-date" style="color: var(--text-muted); font-size: 0.85rem;">Memuat tanggal...</span>
+        </div>
+        
+        <!-- ESP32 Connection Status -->
+        <div class="weather-badge" id="esp-status-badge">
+            <i class="fa-solid fa-microchip fa-2x" id="esp-icon" style="color: var(--text-muted);"></i>
+            <span class="weather-temp" id="esp-status-text">Menunggu...</span>
+            <div class="weather-desc">
+                <strong id="esp-ip-text">ESP32 Belum Terhubung</strong>
+                <span id="esp-last-update">Menunggu data pertama...</span>
+            </div>
+        </div>
+        <button class="btn-search"><i class="fa-solid fa-search"></i></button>
+    </div>
+</div>
+
+<!-- Top Summary Cards -->
+<div class="top-summary-grid">
+    <div class="summary-card bg-green-light">
+        <div class="summary-icon">
+            <i class="fa-solid fa-microchip"></i>
+        </div>
+        <div class="summary-content">
+            <p>Sensor Aktif</p>
+            <h3>4 Unit</h3>
+        </div>
+    </div>
+    
+    <div class="summary-card bg-blue-light">
+        <div class="summary-icon">
+            <i class="fa-solid fa-check"></i>
+        </div>
+        <div class="summary-content">
+            <p>Status Sistem</p>
+            <h3 id="system-status-text">Menunggu Data</h3>
+        </div>
+    </div>
+    
+    <div class="summary-card bg-orange-light">
+        <div class="summary-icon">
+            <i class="fa-solid fa-bell"></i>
+        </div>
+        <div class="summary-content">
+            <p>Peringatan Aktif</p>
+            <h3 id="alert-count">0 Notifikasi</h3>
+        </div>
+    </div>
+</div>
+
+<!-- Main Layout Grid -->
+<div class="main-grid">
+    
+    <!-- Left Column: Sensors -->
+    <div class="left-column">
+        <div class="section-title">
+            <span>Pemantauan Real-time Tembikar</span>
+            <span class="badge-live">LIVE UPDATE</span>
+        </div>
+        
+        <div class="sensor-grid">
+            <!-- Suhu Udara -->
+            <div class="sensor-card-modern">
+                <div class="sensor-header">
+                    <span>Suhu Udara (DHT22)</span>
+                    <i class="fa-solid fa-temperature-half icon-temp"></i>
+                </div>
+                <div class="sensor-value" id="val-temp">--<small>°C</small></div>
+                <div class="mini-chart-container" id="chart-temp-mini"></div>
+            </div>
+            
+            <!-- Kelembaban Udara -->
+            <div class="sensor-card-modern">
+                <div class="sensor-header">
+                    <span>Kelembaban Udara (DHT22)</span>
+                    <i class="fa-solid fa-droplet icon-drop"></i>
+                </div>
+                <div class="sensor-value" id="val-hum">--<small>%</small></div>
+                <div class="mini-chart-container" id="chart-hum-mini"></div>
+            </div>
+            
+            <!-- Kelembaban Tanah -->
+            <div class="sensor-card-modern">
+                <div class="sensor-header">
+                    <span>Kelembaban Tanah</span>
+                    <i class="fa-solid fa-seedling icon-soil"></i>
+                </div>
+                <div class="sensor-value" id="val-soil">--<small>%</small></div>
+                <div class="mini-chart-container" id="chart-soil-mini"></div>
+            </div>
+            
+            <!-- Status Solenoid -->
+            <div class="sensor-card-modern" id="solenoid-card">
+                <div class="sensor-header">
+                    <span>Status Solenoid Valve</span>
+                    <i class="fa-solid fa-faucet-drip icon-solenoid" id="solenoid-icon"></i>
+                </div>
+                <div class="sensor-value" id="val-solenoid" style="font-size: 1.6rem;">--</div>
+                <div class="solenoid-indicator" id="solenoid-indicator">
+                    <div class="solenoid-dot" id="solenoid-dot"></div>
+                    <span id="solenoid-desc">Menunggu data...</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Water Level Full Width — Tembikar -->
+        <div class="water-card">
+            <div class="water-icon"><i class="fa-solid fa-droplet"></i></div>
+            <div class="water-info">
+                <p>Level Air Tembikar (HC-SR04)</p>
+                <h3 id="val-water-text">--% Kapasitas</h3>
+            </div>
+            <div class="water-bar-container">
+                <div class="water-labels">
+                    <span>Kritis</span>
+                    <span>Normal</span>
+                    <span>Penuh</span>
+                </div>
+                <div class="progress-custom">
+                    <div class="progress-bar-custom" id="val-water-bar" style="width: 0%"></div>
+                </div>
+                <div class="water-detail-row" style="display:flex; justify-content:space-between; margin-top:8px; font-size:0.8rem; color:var(--text-muted);">
+                    <span>Jarak sensor: <strong id="val-jarak">--</strong> cm</span>
+                    <span>Batas penuh: <strong>≤ 20 cm</strong></span>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Right Column: AI & Activity -->
+    <div class="right-column">
+        <div class="section-title">
+            <span>Analisis Kesehatan Tanaman</span>
+        </div>
+        
+        <!-- AI Panel -->
+        <div class="ai-panel-modern">
+            <div class="ai-header">
+                <i class="fa-solid fa-wand-magic-sparkles"></i> AI Recommendation
+            </div>
+            <h2 id="ai-status">Menunggu Data...</h2>
+            
+            <div class="ai-recommendation-box" id="ai-recommendation">
+                <p><span id="ai-typed-text"></span></p>
+            </div>
+            
+            <ul class="ai-checklists">
+                <li><i class="fa-regular fa-circle-check"></i> Sensor Ultrasonik HC-SR04: Aktif</li>
+                <li><i class="fa-regular fa-circle-check"></i> Sensor DHT22: Aktif</li>
+                <li><i class="fa-regular fa-circle-check"></i> Sensor Kelembaban Tanah: Aktif</li>
+                <li><i class="fa-regular fa-circle-check"></i> Solenoid Valve: Auto-Control</li>
+            </ul>
+        </div>
+        
+        <div class="activity-box">
+            <div class="section-title mb-4">
+                <span><i class="fa-solid fa-clock-rotate-left"></i> Aktivitas Terakhir</span>
+            </div>
+            <div class="activity-list" id="activity-list">
+                <div class="activity-item">
+                    <h6>Sistem Dimulai</h6>
+                    <p>Menunggu data dari ESP32...</p>
+                </div>
+            </div>
+        </div>
+        
+    </div>
+</div>
+
+<!-- Solenoid Indicator Styles -->
+<style>
+.solenoid-indicator {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 10px;
+    padding: 8px 14px;
+    border-radius: 12px;
+    background: rgba(0,0,0,0.03);
+    font-size: 0.85rem;
+}
+.solenoid-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #aaa;
+    transition: background 0.4s ease, box-shadow 0.4s ease;
+}
+.solenoid-dot.active {
+    background: #4caf50;
+    box-shadow: 0 0 10px rgba(76,175,80,0.5);
+    animation: solenoidPulse 1.5s ease-in-out infinite;
+}
+.solenoid-dot.closed {
+    background: #f44336;
+    box-shadow: 0 0 8px rgba(244,67,54,0.3);
+}
+@keyframes solenoidPulse {
+    0%, 100% { box-shadow: 0 0 6px rgba(76,175,80,0.4); }
+    50% { box-shadow: 0 0 16px rgba(76,175,80,0.7); }
+}
+.icon-solenoid {
+    color: #607d8b;
+    transition: color 0.4s ease;
+}
+.icon-solenoid.filling {
+    color: #4caf50;
+}
+</style>
+{% include "irrigation_panel.html" %}
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}
