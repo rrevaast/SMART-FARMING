@@ -6,7 +6,7 @@
 <!-- Page Header -->
 <div class="page-header">
     <div class="header-title">
-        <h1 id="greeting-text">Selamat Pagi, Admin</h1>
+        <h1 id="greeting-text">{{ greeting }}, Admin</h1>
         <p>Pottery Monitoring System — TEKOM C Informatika</p>
     </div>
     <div class="header-actions">
@@ -65,80 +65,113 @@
 <!-- Main Layout Grid -->
 <div class="main-grid">
     
-    <!-- Left Column: Sensors -->
+    <!-- ===== REAL-TIME SENSOR SECTION ===== -->
     <div class="left-column">
         <div class="section-title">
             <span>Pemantauan Real-time Tembikar</span>
             <span class="badge-live">LIVE UPDATE</span>
         </div>
-        
-        <div class="sensor-grid">
-            <!-- Suhu Udara -->
-            <div class="sensor-card-modern">
-                <div class="sensor-header">
-                    <span>Suhu Udara (DHT22)</span>
-                    <i class="fa-solid fa-temperature-half icon-temp"></i>
+
+        <!-- SENSOR CARDS GRID -->
+        <div class="rt-sensor-grid">
+
+            <!-- Card 1: Kelembaban Tanah -->
+            <div class="rt-card rt-card--soil">
+                <div class="rt-card__glow"></div>
+                <div class="rt-card__top">
+                    <div class="rt-card__icon-wrap">
+                        <i class="fa-solid fa-seedling"></i>
+                    </div>
+                    <div class="rt-card__label">Kelembaban Tanah</div>
+                    <div class="rt-card__live-dot"></div>
                 </div>
-                <div class="sensor-value" id="val-temp">--<small>°C</small></div>
-                <div class="mini-chart-container" id="chart-temp-mini"></div>
-            </div>
-            
-            <!-- Kelembaban Udara -->
-            <div class="sensor-card-modern">
-                <div class="sensor-header">
-                    <span>Kelembaban Udara (DHT22)</span>
-                    <i class="fa-solid fa-droplet icon-drop"></i>
+                <div class="rt-card__body">
+                    <!-- SVG Ring Gauge -->
+                    <div class="rt-ring-wrap">
+                        <svg class="rt-ring" viewBox="0 0 120 120">
+                            <circle class="rt-ring__track" cx="60" cy="60" r="48"/>
+                            <circle class="rt-ring__fill" id="ring-soil" cx="60" cy="60" r="48"
+                                stroke-dasharray="301.6" stroke-dashoffset="301.6"/>
+                        </svg>
+                        <div class="rt-ring__center">
+                            <span class="rt-ring__value" id="val-soil">--<small>%</small></span>
+                        </div>
+                    </div>
+                    <div class="rt-card__meta">
+                        <span class="rt-meta-label">ADC RAW</span>
+                        <span class="rt-meta-value" id="val-soil-raw">--</span>
+                    </div>
                 </div>
-                <div class="sensor-value" id="val-hum">--<small>%</small></div>
-                <div class="mini-chart-container" id="chart-hum-mini"></div>
-            </div>
-            
-            <!-- Kelembaban Tanah -->
-            <div class="sensor-card-modern">
-                <div class="sensor-header">
-                    <span>Kelembaban Tanah</span>
-                    <i class="fa-solid fa-seedling icon-soil"></i>
+                <div class="rt-card__footer" id="rt-status-soil">
+                    <span class="rt-status-dot"></span> Menunggu data...
                 </div>
-                <div class="sensor-value" id="val-soil">--<small>%</small></div>
+                <!-- sparkline -->
                 <div class="mini-chart-container" id="chart-soil-mini"></div>
             </div>
-            
-            <!-- Status Solenoid -->
-            <div class="sensor-card-modern" id="solenoid-card">
-                <div class="sensor-header">
-                    <span>Status Solenoid Valve</span>
-                    <i class="fa-solid fa-faucet-drip icon-solenoid" id="solenoid-icon"></i>
+
+            <!-- Card 2: Tangki Ultrasonik -->
+            <div class="rt-card rt-card--tank">
+                <div class="rt-card__glow"></div>
+                <div class="rt-card__top">
+                    <div class="rt-card__icon-wrap">
+                        <i class="fa-solid fa-ruler-vertical"></i>
+                    </div>
+                    <div class="rt-card__label">Tangki (Ultrasonik)</div>
+                    <div class="rt-card__live-dot"></div>
                 </div>
-                <div class="sensor-value" id="val-solenoid" style="font-size: 1.6rem;">--</div>
-                <div class="solenoid-indicator" id="solenoid-indicator">
-                    <div class="solenoid-dot" id="solenoid-dot"></div>
-                    <span id="solenoid-desc">Menunggu data...</span>
+                <div class="rt-card__body">
+                    <!-- Tank fill visualizer -->
+                    <div class="rt-tank-wrap">
+                        <div class="rt-tank">
+                            <div class="rt-tank__fill" id="rt-tank-fill">
+                                <div class="rt-tank__wave"></div>
+                            </div>
+                            <div class="rt-tank__label">
+                                <span id="val-jarak" style="font-size:1.6rem;font-weight:800;">--<small style="font-size:0.9rem;"> cm</small></span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="rt-card__meta">
+                        <span class="rt-meta-label">Estimasi Isi</span>
+                        <span class="rt-meta-value" id="val-water-text">--%</span>
+                    </div>
                 </div>
-            </div>
-        </div>
-        
-        <!-- Water Level Full Width — Tembikar -->
-        <div class="water-card">
-            <div class="water-icon"><i class="fa-solid fa-droplet"></i></div>
-            <div class="water-info">
-                <p>Level Air Tembikar (HC-SR04)</p>
-                <h3 id="val-water-text">--% Kapasitas</h3>
-            </div>
-            <div class="water-bar-container">
-                <div class="water-labels">
-                    <span>Kritis</span>
-                    <span>Normal</span>
-                    <span>Penuh</span>
-                </div>
-                <div class="progress-custom">
-                    <div class="progress-bar-custom" id="val-water-bar" style="width: 0%"></div>
-                </div>
-                <div class="water-detail-row" style="display:flex; justify-content:space-between; margin-top:8px; font-size:0.8rem; color:var(--text-muted);">
-                    <span>Jarak sensor: <strong id="val-jarak">--</strong> cm</span>
-                    <span>Batas penuh: <strong>≤ 20 cm</strong></span>
+                <div class="rt-card__footer">
+                    <div class="rt-progress-bar">
+                        <div class="rt-progress-fill rt-progress-fill--blue" id="val-water-bar" style="width:0%"></div>
+                    </div>
                 </div>
             </div>
-        </div>
+
+            <!-- Card 3: Analog Water -->
+            <div class="rt-card rt-card--water">
+                <div class="rt-card__glow"></div>
+                <div class="rt-card__top">
+                    <div class="rt-card__icon-wrap">
+                        <i class="fa-solid fa-droplet"></i>
+                    </div>
+                    <div class="rt-card__label">Remba / Tetes Air</div>
+                    <div class="rt-card__live-dot"></div>
+                </div>
+                <div class="rt-card__body">
+                    <div class="rt-big-value">
+                        <span class="rt-value-number" id="val-water-raw">--<small> raw</small></span>
+                    </div>
+                    <div class="rt-water-bars">
+                        <div class="rt-wbar" id="wbar-1"></div>
+                        <div class="rt-wbar" id="wbar-2"></div>
+                        <div class="rt-wbar" id="wbar-3"></div>
+                        <div class="rt-wbar" id="wbar-4"></div>
+                        <div class="rt-wbar" id="wbar-5"></div>
+                    </div>
+                </div>
+                <div class="rt-card__footer">
+                    <span class="rt-status-dot"></span>
+                    Status: <strong id="status-analog-water">Menunggu</strong>
+                </div>
+            </div>
+
+        </div><!-- end rt-sensor-grid -->
     </div>
     
     <!-- Right Column: AI & Activity -->
@@ -150,19 +183,59 @@
         <!-- AI Panel -->
         <div class="ai-panel-modern">
             <div class="ai-header">
-                <i class="fa-solid fa-wand-magic-sparkles"></i> AI Recommendation
+                <i class="fa-solid fa-wand-magic-sparkles"></i> Asisten Tanaman Pintar
             </div>
-            <h2 id="ai-status">Menunggu Data...</h2>
             
-            <div class="ai-recommendation-box" id="ai-recommendation">
-                <p><span id="ai-typed-text"></span></p>
+            <div class="ai-avatar-wrapper">
+                <!-- Avatar Mascot -->
+                <div class="cyber-plant-container" id="cyber-plant">
+                    <svg class="cyber-plant-svg" viewBox="0 0 100 120" xmlns="http://www.w3.org/2000/svg">
+                        <g id="plant-group">
+                            <!-- Pot -->
+                            <path d="M30,120 L70,120 L75,90 L25,90 Z" fill="rgba(0,0,0,0.2)"/>
+                            <rect x="20" y="85" width="60" height="10" fill="rgba(255,255,255,0.2)" rx="2"/>
+                            
+                            <!-- Stem -->
+                            <path class="plant-stem" d="M50,85 Q50,60 50,55" fill="none" stroke="#4ade80" stroke-width="4" stroke-linecap="round"/>
+                            
+                            <!-- Head (Face) -->
+                            <g id="plant-head" class="plant-head">
+                                <circle cx="50" cy="40" r="22" class="plant-face-bg" fill="#4ade80"/>
+                                <!-- Hat / Sprout -->
+                                <path class="plant-leaf leaf-top" d="M50,18 Q35,0 50,5 Q65,0 50,18" fill="#22c55e"/>
+                                
+                                <!-- Eyes -->
+                                <g class="eyes">
+                                    <circle cx="42" cy="35" r="2.5" fill="#1e293b"/>
+                                    <circle cx="58" cy="35" r="2.5" fill="#1e293b"/>
+                                </g>
+                                
+                                <!-- Blushing -->
+                                <circle cx="38" cy="42" r="3" fill="rgba(239, 68, 68, 0.4)" class="blush" filter="blur(1px)"/>
+                                <circle cx="62" cy="42" r="3" fill="rgba(239, 68, 68, 0.4)" class="blush" filter="blur(1px)"/>
+
+                                <!-- Mouths (only one visible at a time) -->
+                                <path d="M44,45 Q50,50 56,45" fill="none" stroke="#1e293b" stroke-width="2" stroke-linecap="round" class="mouth mouth-normal"/>
+                                <path d="M44,47 L56,47" fill="none" stroke="#1e293b" stroke-width="2" stroke-linecap="round" class="mouth mouth-waspada" style="opacity:0"/>
+                                <path d="M44,48 Q50,43 56,48" fill="none" stroke="#1e293b" stroke-width="2" stroke-linecap="round" class="mouth mouth-bahaya" style="opacity:0"/>
+                            </g>
+                        </g>
+                    </svg>
+                </div>
+
+                <div class="ai-speech-area">
+                    <h2 id="ai-status">Menunggu Data...</h2>
+                    
+                    <!-- Speech Bubble -->
+                    <div class="ai-recommendation-box speech-bubble" id="ai-recommendation">
+                        <p><span id="ai-typed-text"></span></p>
+                    </div>
+                </div>
             </div>
             
             <ul class="ai-checklists">
                 <li><i class="fa-regular fa-circle-check"></i> Sensor Ultrasonik HC-SR04: Aktif</li>
-                <li><i class="fa-regular fa-circle-check"></i> Sensor DHT22: Aktif</li>
                 <li><i class="fa-regular fa-circle-check"></i> Sensor Kelembaban Tanah: Aktif</li>
-                <li><i class="fa-regular fa-circle-check"></i> Solenoid Valve: Auto-Control</li>
             </ul>
         </div>
         
@@ -181,47 +254,7 @@
     </div>
 </div>
 
-<!-- Solenoid Indicator Styles -->
-<style>
-.solenoid-indicator {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    margin-top: 10px;
-    padding: 8px 14px;
-    border-radius: 12px;
-    background: rgba(0,0,0,0.03);
-    font-size: 0.85rem;
-}
-.solenoid-dot {
-    width: 12px;
-    height: 12px;
-    border-radius: 50%;
-    background: #aaa;
-    transition: background 0.4s ease, box-shadow 0.4s ease;
-}
-.solenoid-dot.active {
-    background: #4caf50;
-    box-shadow: 0 0 10px rgba(76,175,80,0.5);
-    animation: solenoidPulse 1.5s ease-in-out infinite;
-}
-.solenoid-dot.closed {
-    background: #f44336;
-    box-shadow: 0 0 8px rgba(244,67,54,0.3);
-}
-@keyframes solenoidPulse {
-    0%, 100% { box-shadow: 0 0 6px rgba(76,175,80,0.4); }
-    50% { box-shadow: 0 0 16px rgba(76,175,80,0.7); }
-}
-.icon-solenoid {
-    color: #607d8b;
-    transition: color 0.4s ease;
-}
-.icon-solenoid.filling {
-    color: #4caf50;
-}
-</style>
-{% include "irrigation_panel.html" %}
+
 {% endblock %}
 
 {% block scripts %}

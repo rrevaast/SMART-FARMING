@@ -14,10 +14,7 @@ async function fetchTodayStats() {
         
         if (stats && stats.data_points > 0) {
             // Animate stats with GSAP
-            animateStatValue('avg-temp', stats.avg_temperature, '°C');
-            animateStatValue('avg-hum', stats.avg_humidity, '%');
             animateStatValue('avg-soil', stats.avg_soil_moisture, '%');
-            animateStatValue('avg-light', '--', '');
             animateStatValue('avg-water', stats.avg_water_level, '%');
         } else {
             document.getElementById('history-table-body').innerHTML = `<tr><td colspan="6" class="text-center py-4 text-muted">Belum ada data sensor hari ini.</td></tr>`;
@@ -77,11 +74,11 @@ async function fetchHistoryData() {
             tr.style.transform = 'translateX(-20px)';
             tr.innerHTML = `
                 <td class="ps-4 fw-bold" style="color: #6C8E68; font-size: 0.9rem;">${timeStr}</td>
-                <td><span class="val-badge temp">${row.temperature}°C</span></td>
-                <td><span class="val-badge hum">${row.humidity}%</span></td>
                 <td><span class="val-badge soil">${row.soil_moisture}%</span></td>
-                <td><span class="val-badge light">${row.water_level < 50 ? 'MENGISI' : 'TERTUTUP'}</span></td>
-                <td class="pe-4"><span class="val-badge water">${row.water_level}%</span></td>
+                <td><span class="val-badge water">${row.water_level}%</span></td>
+                <td><span class="val-badge dist">${row.distance !== null && row.distance !== undefined ? row.distance : 0} cm</span></td>
+                <td><span class="val-badge raw">${row.water_raw !== null && row.water_raw !== undefined ? row.water_raw : 0}</span></td>
+                <td class="pe-4"><span class="val-badge raw-soil">${row.soil_raw !== null && row.soil_raw !== undefined ? row.soil_raw : 0}</span></td>
             `;
             tbody.appendChild(tr);
 
@@ -113,15 +110,15 @@ function buildTrendChart(data) {
 
     // Prepare data arrays
     const categories = data.map(d => moment(d.created_at).format('HH:mm'));
-    const tempData = data.map(d => d.temperature);
-    const humData = data.map(d => d.humidity);
     const soilData = data.map(d => d.soil_moisture);
+    const waterData = data.map(d => d.water_level);
+    const distData = data.map(d => d.distance || 0);
 
     const options = {
         series: [
-            { name: 'Suhu (°C)', data: tempData },
-            { name: 'Kelembaban (%)', data: humData },
-            { name: 'Tanah (%)', data: soilData }
+            { name: 'Tanah (%)', data: soilData },
+            { name: 'Air Tangki (%)', data: waterData },
+            { name: 'Jarak (cm)', data: distData }
         ],
         chart: {
             type: 'area',
@@ -142,7 +139,7 @@ function buildTrendChart(data) {
             },
             fontFamily: 'Inter, sans-serif'
         },
-        colors: ['#738E6E', '#3B72F2', '#4B6E46'],
+        colors: ['#4B6E46', '#3B72F2', '#E65100'],
         stroke: {
             curve: 'smooth',
             width: 2.5

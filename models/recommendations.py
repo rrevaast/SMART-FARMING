@@ -3,11 +3,8 @@ from models.db import execute_query
 def save_recommendation(health_status: str, recommendation_text: str) -> int:
     """Simpan rekomendasi AI ke database."""
     query = """
-        INSERT INTO recommendations (sensor_data_id, plant_status, recommendations)
-        VALUES (
-            (SELECT id FROM sensor_data ORDER BY created_at DESC LIMIT 1),
-            %s, %s
-        )
+        INSERT INTO recommendations (health_status, recommendation_text)
+        VALUES (%s, %s)
     """
     return execute_query(query, (health_status, recommendation_text))
 

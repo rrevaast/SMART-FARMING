@@ -14,11 +14,11 @@ USE smart_agriculture;
 -- ------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS sensor_data (
     id              INT AUTO_INCREMENT PRIMARY KEY,
-    temperature     FLOAT           NOT NULL COMMENT 'Suhu udara (°C)',
-    humidity        FLOAT           NOT NULL COMMENT 'Kelembaban udara (%)',
     soil_moisture   FLOAT           NOT NULL COMMENT 'Kelembaban tanah (%)',
-    light           FLOAT           NOT NULL COMMENT 'Intensitas cahaya (lux)',
     water_level     FLOAT           NOT NULL COMMENT 'Level air tangki (%)',
+    distance        FLOAT           DEFAULT 0 COMMENT 'Jarak sensor HC-SR04 (cm)',
+    water_raw       INT             DEFAULT 0 COMMENT 'Nilai ADC water sensor',
+    soil_raw        INT             DEFAULT 0 COMMENT 'Nilai ADC capacitive soil',
     device_id       VARCHAR(50)     DEFAULT 'ESP32-001',
     created_at      DATETIME        DEFAULT CURRENT_TIMESTAMP,
     INDEX idx_created_at (created_at),
@@ -63,18 +63,9 @@ CREATE TABLE IF NOT EXISTS recommendations (
 CREATE TABLE IF NOT EXISTS daily_reports (
     id                  INT AUTO_INCREMENT PRIMARY KEY,
     report_date         DATE        NOT NULL UNIQUE,
-    avg_temperature     FLOAT,
-    min_temperature     FLOAT,
-    max_temperature     FLOAT,
-    avg_humidity        FLOAT,
-    min_humidity        FLOAT,
-    max_humidity        FLOAT,
     avg_soil_moisture   FLOAT,
     min_soil_moisture   FLOAT,
     max_soil_moisture   FLOAT,
-    avg_light           FLOAT,
-    min_light           FLOAT,
-    max_light           FLOAT,
     avg_water_level     FLOAT,
     min_water_level     FLOAT,
     max_water_level     FLOAT,
@@ -94,10 +85,7 @@ CREATE TABLE IF NOT EXISTS weekly_reports (
     week_number         INT         NOT NULL,
     week_start          DATE        NOT NULL,
     week_end            DATE        NOT NULL,
-    avg_temperature     FLOAT,
-    avg_humidity        FLOAT,
     avg_soil_moisture   FLOAT,
-    avg_light           FLOAT,
     avg_water_level     FLOAT,
     total_alerts        INT         DEFAULT 0,
     data_points         INT         DEFAULT 0,
@@ -114,16 +102,9 @@ CREATE TABLE IF NOT EXISTS monthly_reports (
     id                  INT AUTO_INCREMENT PRIMARY KEY,
     year                INT         NOT NULL,
     month               INT         NOT NULL,
-    avg_temperature     FLOAT,
-    min_temperature     FLOAT,
-    max_temperature     FLOAT,
-    avg_humidity        FLOAT,
-    min_humidity        FLOAT,
-    max_humidity        FLOAT,
     avg_soil_moisture   FLOAT,
     min_soil_moisture   FLOAT,
     max_soil_moisture   FLOAT,
-    avg_light           FLOAT,
     avg_water_level     FLOAT,
     total_alerts        INT         DEFAULT 0,
     data_points         INT         DEFAULT 0,
@@ -149,19 +130,13 @@ CREATE PROCEDURE IF NOT EXISTS sp_generate_daily_report(IN p_date DATE)
 BEGIN
     INSERT INTO daily_reports (
         report_date,
-        avg_temperature, min_temperature, max_temperature,
-        avg_humidity, min_humidity, max_humidity,
         avg_soil_moisture, min_soil_moisture, max_soil_moisture,
-        avg_light, min_light, max_light,
         avg_water_level, min_water_level, max_water_level,
         total_alerts, data_points
     )
     SELECT
         p_date,
-        ROUND(AVG(s.temperature), 2), ROUND(MIN(s.temperature), 2), ROUND(MAX(s.temperature), 2),
-        ROUND(AVG(s.humidity), 2),    ROUND(MIN(s.humidity), 2),    ROUND(MAX(s.humidity), 2),
         ROUND(AVG(s.soil_moisture),2),ROUND(MIN(s.soil_moisture),2),ROUND(MAX(s.soil_moisture),2),
-        ROUND(AVG(s.light), 2),       ROUND(MIN(s.light), 2),       ROUND(MAX(s.light), 2),
         ROUND(AVG(s.water_level), 2), ROUND(MIN(s.water_level), 2), ROUND(MAX(s.water_level), 2),
         (SELECT COUNT(*) FROM alerts a
             JOIN sensor_data sd ON a.sensor_data_id = sd.id
@@ -170,12 +145,7 @@ BEGIN
     FROM sensor_data s
     WHERE DATE(s.created_at) = p_date
     ON DUPLICATE KEY UPDATE
-        avg_temperature   = VALUES(avg_temperature),
-        min_temperature   = VALUES(min_temperature),
-        max_temperature   = VALUES(max_temperature),
-        avg_humidity      = VALUES(avg_humidity),
         avg_soil_moisture = VALUES(avg_soil_moisture),
-        avg_light         = VALUES(avg_light),
         avg_water_level   = VALUES(avg_water_level),
         total_alerts      = VALUES(total_alerts),
         data_points       = VALUES(data_points);
@@ -185,10 +155,10 @@ DELIMITER ;
 -- ------------------------------------------------------------
 -- Sample data untuk testing
 -- ------------------------------------------------------------
-INSERT INTO sensor_data (temperature, humidity, soil_moisture, light, water_level, device_id, created_at) VALUES
-(28.5, 65.0, 55.0, 12000, 78.0, 'ESP32-001', NOW() - INTERVAL 5 MINUTE),
-(29.0, 63.0, 52.0, 13500, 76.0, 'ESP32-001', NOW() - INTERVAL 4 MINUTE),
-(30.2, 61.0, 48.0, 15000, 75.0, 'ESP32-001', NOW() - INTERVAL 3 MINUTE),
-(31.5, 60.0, 45.0, 16000, 74.0, 'ESP32-001', NOW() - INTERVAL 2 MINUTE),
-(32.8, 58.0, 38.0, 18000, 72.0, 'ESP32-001', NOW() - INTERVAL 1 MINUTE),
-(33.5, 55.0, 32.0, 20000, 68.0, 'ESP32-001', NOW());
+INSERT INTO sensor_data (soil_moisture, water_level, distance, water_raw, soil_raw, device_id, created_at) VALUES
+(55.0, 78.0, 10.0, 2000, 2500, 'ESP32-001', NOW() - INTERVAL 5 MINUTE),
+(52.0, 76.0, 11.2, 1950, 2600, 'ESP32-001', NOW() - INTERVAL 4 MINUTE),
+(48.0, 75.0, 12.0, 1920, 2700, 'ESP32-001', NOW() - INTERVAL 3 MINUTE),
+(45.0, 74.0, 12.5, 1900, 2750, 'ESP32-001', NOW() - INTERVAL 2 MINUTE),
+(38.0, 72.0, 13.7, 1850, 2900, 'ESP32-001', NOW() - INTERVAL 1 MINUTE),
+(32.0, 68.0, 15.0, 1800, 3050, 'ESP32-001', NOW());

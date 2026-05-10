@@ -14,15 +14,15 @@ def save_sensor_data(data: dict) -> int:
     """
     query = """
         INSERT INTO sensor_data
-            (temperature, humidity, soil_moisture, light, water_level, device_id)
+            (soil_moisture, water_level, distance, water_raw, soil_raw, device_id)
         VALUES (%s, %s, %s, %s, %s, %s)
     """
     return execute_query(query, (
-        data['temperature'],
-        data['humidity'],
         data['soil_moisture'],
-        data['light'],
         data['water_level'],
+        data.get('distance', 0),
+        data.get('water_raw', 0),
+        data.get('soil_raw', 0),
         data.get('device_id', 'ESP32-001')
     ))
 
@@ -33,16 +33,19 @@ def get_latest_sensor_data() -> dict:
     return execute_query(query, fetch_one=True)
 
 
-def get_sensor_history(hours: int = 24, limit: int = 100) -> list:
+def get_sensor_history(hours: int = 24, limit: int = 500) -> list:
     """
     Ambil riwayat data sensor dalam N jam terakhir.
-    Maksimum `limit` baris untuk efisiensi grafik.
+    Mengambil record terbaru lalu di-reverse agar urutan waktu ascending.
     """
     query = """
-        SELECT * FROM sensor_data
-        WHERE created_at >= NOW() - INTERVAL %s HOUR
+        SELECT * FROM (
+            SELECT * FROM sensor_data
+            WHERE created_at >= NOW() - INTERVAL %s HOUR
+            ORDER BY created_at DESC
+            LIMIT %s
+        ) AS sub
         ORDER BY created_at ASC
-        LIMIT %s
     """
     return execute_query(query, (hours, limit), fetch=True)
 
@@ -51,10 +54,7 @@ def get_sensor_stats_today() -> dict:
     """Statistik rata-rata hari ini."""
     query = """
         SELECT
-            ROUND(AVG(temperature),    2) AS avg_temperature,
-            ROUND(AVG(humidity),       2) AS avg_humidity,
             ROUND(AVG(soil_moisture),  2) AS avg_soil_moisture,
-            ROUND(AVG(light),          2) AS avg_light,
             ROUND(AVG(water_level),    2) AS avg_water_level,
             COUNT(*) AS data_points
         FROM sensor_data

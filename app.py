@@ -39,6 +39,10 @@ if __name__ == '__main__':
     from scheduler import start_scheduler
     start_scheduler(app, socketio)
 
+    # Inisialisasi Tabel Leaf Photos
+    from models.leaf_photos import init_leaf_photos_table
+    init_leaf_photos_table()
+
     # Jalankan server Flask + Socket.IO (di port 5000)
     print("=" * 60)
     print("Mulai Menjalankan Smart Agriculture Monitoring System...")

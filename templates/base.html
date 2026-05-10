@@ -1,34 +1,37 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" data-theme="light">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}Smart Agriculture Dashboard{% endblock %}</title>
-    
+
     <!-- Bootstrap CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    
+
     <!-- FontAwesome for Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    
+
     <!-- AOS - Animate On Scroll -->
     <link href="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.css" rel="stylesheet">
-    
+
     <!-- Custom CSS -->
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
-    
+
     <!-- ApexCharts (replaces Chart.js for better animations) -->
     <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
-    
+
     {% block head %}{% endblock %}
 </head>
+
 <body>
 
     <!-- Loading Screen Overlay -->
     <div id="loading-screen">
         <div class="loader-content">
             <div class="loader-icon">
-                <img src="{{ url_for('static', filename='images/logo.png') }}?v=2" class="loader-logo-img" alt="Smart Agri Logo">
+                <img src="{{ url_for('static', filename='images/logo.png') }}?v=2" class="loader-logo-img"
+                    alt="Smart Agri Logo">
                 <div class="loader-rings">
                     <div class="ring ring-1"></div>
                     <div class="ring ring-2"></div>
@@ -52,7 +55,8 @@
             <div class="sidebar-header">
                 <div class="sidebar-logo">
                     <div class="logo-icon">
-                        <img src="{{ url_for('static', filename='images/logo.png') }}?v=2" class="sidebar-logo-img" alt="Smart Agri Logo">
+                        <img src="{{ url_for('static', filename='images/logo.png') }}?v=2" class="sidebar-logo-img"
+                            alt="Smart Agri Logo">
                     </div>
                     <div class="logo-text">
                         <h4>IOT Tembikar</h4>
@@ -60,7 +64,7 @@
                     </div>
                 </div>
             </div>
-            
+
             <ul class="components">
                 <li class="{% if request.path == '/' %}active{% endif %}">
                     <a href="{{ url_for('web.dashboard') }}">
@@ -82,7 +86,33 @@
                         <i class="fa-solid fa-cog"></i> Pengaturan
                     </a>
                 </li>
+                <li class="{% if request.path == '/leaf-photos' %}active{% endif %}">
+                    <a href="{{ url_for('web.leaf_photos') }}">
+                        <i class="fa-solid fa-leaf"></i> Foto Daun
+                    </a>
+                </li>
             </ul>
+
+            <!-- Dark Mode Toggle -->
+            <div id="theme-toggle-wrap" style="padding:12px 20px 4px;">
+                <button id="theme-toggle" onclick="toggleTheme()" style="
+                    width:100%; display:flex; align-items:center; justify-content:space-between;
+                    background:var(--accent-green-light); border:none; border-radius:14px;
+                    padding:10px 14px; cursor:pointer; transition:all 0.3s ease;">
+                    <span style="display:flex;align-items:center;gap:8px;font-size:.8rem;font-weight:700;color:var(--accent-green);">
+                        <i id="theme-icon" class="fa-solid fa-sun"></i>
+                        <span id="theme-label">Mode Terang</span>
+                    </span>
+                    <div id="theme-switch" style="
+                        width:36px;height:20px;border-radius:20px;background:#D1D5DB;
+                        position:relative;transition:background 0.3s;">
+                        <div id="theme-knob" style="
+                            position:absolute;top:2px;left:2px;
+                            width:16px;height:16px;border-radius:50%;background:white;
+                            box-shadow:0 1px 4px rgba(0,0,0,.2);transition:transform 0.3s;"></div>
+                    </div>
+                </button>
+            </div>
 
             <!-- User Profile Module -->
             <div class="user-profile">
@@ -90,7 +120,7 @@
                     <i class="fa-solid fa-user"></i>
                 </div>
                 <div class="user-info">
-                    <h6>Admin Kebun</h6>
+                    <h6>Admin</h6>
                     <span>Manager</span>
                 </div>
                 <button class="logout-btn"><i class="fa-solid fa-arrow-right-from-bracket"></i></button>
@@ -105,30 +135,105 @@
 
     <!-- Bootstrap JS Bundle -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-    
+
     <!-- Socket.IO -->
     <script src="https://cdn.socket.io/4.6.0/socket.io.min.js"></script>
-    
+
     <!-- Moment.js for Time Formatting (with locales) -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.29.4/moment-with-locales.min.js"></script>
-    
+
+    <!-- Fallback clock (native JS) agar jam langsung muncul sebelum Moment.js siap -->
+    <script>
+      (function startFallbackClock() {
+        const HARI = ['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
+        const BULAN = ['Januari','Februari','Maret','April','Mei','Juni','Juli',
+                       'Agustus','September','Oktober','November','Desember'];
+        function tick() {
+          // Hanya jalankan jika Moment.js belum mengambil alih
+          if (typeof moment !== 'undefined' && moment.locale() === 'id') return;
+          const now = new Date();
+          const hh  = String(now.getHours()).padStart(2,'0');
+          const mm  = String(now.getMinutes()).padStart(2,'0');
+          const ss  = String(now.getSeconds()).padStart(2,'0');
+          const tEl = document.getElementById('current-time');
+          const dEl = document.getElementById('current-date');
+          if (tEl) tEl.innerText = `${hh}:${mm}:${ss}`;
+          if (dEl) dEl.innerText =
+            `${HARI[now.getDay()]}, ${now.getDate()} ${BULAN[now.getMonth()]} ${now.getFullYear()}`;
+        }
+        tick();
+        setInterval(tick, 1000);
+      })();
+    </script>
+
     <!-- GSAP (GreenSock Animation Platform) -->
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
-    
+
     <!-- AOS - Animate On Scroll -->
     <script src="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.js"></script>
-    
+
     <!-- tsParticles (Lightweight) -->
     <script src="https://cdn.jsdelivr.net/npm/tsparticles-slim@2.12.0/tsparticles.slim.bundle.min.js"></script>
-    
+
     <!-- Typed.js -->
     <script src="https://cdn.jsdelivr.net/npm/typed.js@2.0.16/lib/typed.min.js"></script>
-    
+
     <!-- Global Animations (loading screen, particles, GSAP defaults) -->
     <script src="{{ url_for('static', filename='js/animations.js') }}"></script>
-    
+
     {% block scripts %}{% endblock %}
 
+    <!-- Dark / Light Mode Script -->
+    <script>
+    (function() {
+        // Apply saved theme IMMEDIATELY (before paint) to avoid flash
+        const saved = localStorage.getItem('theme') || 'light';
+        document.documentElement.setAttribute('data-theme', saved);
+        updateToggleUI(saved);
+
+        function updateToggleUI(theme) {
+            const icon   = document.getElementById('theme-icon');
+            const label  = document.getElementById('theme-label');
+            const sw     = document.getElementById('theme-switch');
+            const knob   = document.getElementById('theme-knob');
+            const btn    = document.getElementById('theme-toggle');
+            if (!icon) return;
+            if (theme === 'dark') {
+                icon.className  = 'fa-solid fa-moon';
+                label.textContent = 'Mode Malam';
+                sw.style.background   = 'var(--accent-green)';
+                knob.style.transform  = 'translateX(16px)';
+                btn.style.background  = 'rgba(90,153,85,0.15)';
+            } else {
+                icon.className  = 'fa-solid fa-sun';
+                label.textContent = 'Mode Terang';
+                sw.style.background   = '#D1D5DB';
+                knob.style.transform  = 'translateX(0)';
+                btn.style.background  = 'var(--accent-green-light)';
+            }
+        }
+
+        window.toggleTheme = function() {
+            const current = document.documentElement.getAttribute('data-theme') || 'light';
+            const next    = current === 'light' ? 'dark' : 'light';
+            document.documentElement.setAttribute('data-theme', next);
+            localStorage.setItem('theme', next);
+            updateToggleUI(next);
+
+            // Micro-animation on button
+            if (typeof gsap !== 'undefined') {
+                gsap.fromTo('#theme-toggle', { scale: 0.94 }, { scale: 1, duration: 0.3, ease: 'back.out(2)' });
+            }
+        };
+
+        // Re-run on DOM ready (in case elements not ready during IIFE)
+        document.addEventListener('DOMContentLoaded', () => updateToggleUI(
+            document.documentElement.getAttribute('data-theme')
+        ));
+    })();
+    </script>
+
 </body>
+
 </html>

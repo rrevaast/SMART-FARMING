@@ -21,7 +21,7 @@ def get_connection():
         )
         return conn
     except Error as e:
-        print(f"[DB ERROR] Gagal koneksi ke MySQL: {e}")
+        print(f"[DB ERROR] Gagal koneksi ke MYSQL: {e}")
         raise
 
 
